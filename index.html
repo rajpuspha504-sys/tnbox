@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Temp Mail</title>
+
+<style>
+body{
+margin:0;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+font-family:Arial;
+color:white;
+}
+
+.container{
+background:#1e1e1e;
+width:95%;
+max-width:420px;
+padding:20px;
+border-radius:12px;
+box-shadow:0 0 20px rgba(0,0,0,0.6);
+}
+
+h2{text-align:center;}
+
+.email-box{
+background:#111;
+padding:12px;
+border-radius:6px;
+text-align:center;
+word-break:break-all;
+margin-bottom:10px;
+}
+
+.buttons{
+display:flex;
+gap:10px;
+}
+
+button{
+flex:1;
+padding:12px;
+border:none;
+border-radius:6px;
+background:#00e676;
+font-weight:bold;
+cursor:pointer;
+}
+
+#status{
+text-align:center;
+margin:10px 0;
+}
+
+.mail{
+background:#2b2b2b;
+padding:10px;
+border-radius:6px;
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📧 Temporary Email</h2>
+
+<div class="email-box" id="email">Loading...</div>
+
+<div class="buttons">
+<button onclick="generateEmail()">New Email</button>
+<button onclick="loadInbox()">Refresh Inbox</button>
+</div>
+
+<div id="status">Starting...</div>
+<div id="inbox"></div>
+
+</div>
+
+<script>
+
+let currentEmail="";
+
+function generateEmail(){
+document.getElementById("status").innerText="Generating email...";
+
+fetch("https://www.1secmail.com/api/v1/?action=genRandomMailbox&count=1")
+.then(response=>response.json())
+.then(data=>{
+currentEmail=data[0];
+document.getElementById("email").innerText=currentEmail;
+document.getElementById("status").innerText="Email ready!";
+document.getElementById("inbox").innerHTML="";
+})
+.catch(()=>{
+document.getElementById("status").innerText="Server error. Try again.";
+});
+}
+
+function loadInbox(){
+
+if(currentEmail===""){
+alert("Generate email first!");
+return;
+}
+
+document.getElementById("status").innerText="Checking inbox...";
+
+let parts=currentEmail.split("@");
+let login=parts[0];
+let domain=parts[1];
+
+fetch(`https://www.1secmail.com/api/v1/?action=getMessages&login=${login}&domain=${domain}`)
+.then(response=>response.json())
+.then(data=>{
+
+if(data.length===0){
+document.getElementById("status").innerText="No emails yet.";
+document.getElementById("inbox").innerHTML="";
+}else{
+document.getElementById("status").innerText="Emails found: "+data.length;
+let html="";
+data.forEach(m=>{
+html+=`
+<div class="mail">
+<b>From:</b> ${m.from}<br>
+<b>Subject:</b> ${m.subject}
+</div>`;
+});
+document.getElementById("inbox").innerHTML=html;
+}
+
+})
+.catch(()=>{
+document.getElementById("status").innerText="Network error.";
+});
+
+}
+
+generateEmail();
+
+</script>
+
+</body>
+</html>
